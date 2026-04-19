@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DONA</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#f0ece6;min-height:100vh;padding:12px}
+.wrap{max-width:640px;margin:0 auto}
+.header{background:#13111a;border-radius:18px;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.hname{font-size:24px;font-weight:800;color:#f0ece6;letter-spacing:-1px}
+.hsub{font-size:12px;color:#7a6f65;margin-top:2px}
+.hstats{font-size:12px;color:#7a6f65;text-align:right}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tab{flex:1;padding:10px 0;border:none;border-radius:10px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;background:#e2dbd2;color:#5a4f45;transition:all .2s}
+.tab.on{background:#13111a;color:#f0ece6}
+.chatbox{background:#fff;border-radius:16px;padding:14px;height:380px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
+.msg{display:flex}
+.msg.u{justify-content:flex-end}
+.bub{max-width:80%;padding:10px 14px;font-size:14px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.msg.u .bub{background:#13111a;color:#f0ece6;border-radius:16px 16px 4px 16px}
+.msg.a .bub{background:#f0ece6;color:#2a2018;border-radius:16px 16px 16px 4px}
+.dots{display:flex;gap:4px;padding:12px 16px;background:#f0ece6;border-radius:16px 16px 16px 4px;width:fit-content}
+.dot{width:8px;height:8px;border-radius:50%;background:#a89b8c;animation:dp 1.2s infinite}
+.dot:nth-child(2){animation-delay:.2s}
+.dot:nth-child(3){animation-delay:.4s}
+@keyframes dp{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1)}}
+.suggs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.sugg{padding:6px 12px;border:1.5px solid #c8bfb5;border-radius:20px;background:transparent;color:#5a4f45;font-size:12px;cursor:pointer;font-family:inherit}
+.irow{display:flex;gap:8px;align-items:flex-end}
+textarea{flex:1;padding:12px 14px;border-radius:12px;font-family:inherit;font-size:14px;resize:none;outline:none;border:2px solid #ddd6cc;background:#fff;color:#2a2018;line-height:1.4;transition:border-color .2s}
+textarea:focus{border-color:#13111a}
+textarea.ear{border-color:#ef4444;background:#fff5f5}
+.bmic,.bsnd{width:46px;height:46px;border:none;border-radius:11px;font-size:20px;cursor:pointer;flex-shrink:0}
+.bmic{background:#e2dbd2;color:#5a4f45}
+.bmic.ear{background:#ef4444;color:#fff}
+.bsnd{background:#13111a;color:#f0ece6}
+.bsnd:disabled{opacity:.35;cursor:default}
+.slabel{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#5a4f45;margin:10px 0 6px 4px}
+.slabel.m{color:#a89b8c}
+.tcard{background:#fff;border-radius:13px;padding:13px 15px;display:flex;align-items:flex-start;gap:10px;margin-bottom:8px;border-left:4px solid #ccc}
+.tcard.alta{border-color:#ef4444}
+.tcard.media{border-color:#f59e0b}
+.tcard.baja{border-color:#22c55e}
+.tcard.done{opacity:.55}
+.chkbtn{width:22px;height:22px;border-radius:50%;background:transparent;cursor:pointer;flex-shrink:0;margin-top:2px;border:2px solid #ccc}
+.tcard.alta .chkbtn{border-color:#ef4444}
+.tcard.media .chkbtn{border-color:#f59e0b}
+.tcard.baja .chkbtn{border-color:#22c55e}
+.ttitle{font-size:15px;font-weight:600;color:#2a2018}
+.ttitle.done{text-decoration:line-through}
+.tmeta{display:flex;gap:8px;flex-wrap:wrap;margin-top:5px;align-items:center}
+.badge{font-size:11px;padding:2px 9px;border-radius:20px;font-weight:700}
+.badge.alta{background:#fee2e2;color:#991b1b}
+.badge.media{background:#fef3c7;color:#92400e}
+.badge.baja{background:#dcfce7;color:#166534}
+.chip{font-size:11px;color:#a89b8c}
+.delbtn{background:none;border:none;cursor:pointer;font-size:17px;color:#c0b0a0;margin-left:auto;flex-shrink:0}
+.ncard{background:#fffdf4;border:1.5px solid #e8dfc8;border-radius:14px;padding:14px 16px;display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.ntitle{font-size:15px;font-weight:700;color:#2a2018;margin-bottom:4px}
+.nbody{font-size:13px;color:#5a4f45;line-height:1.6}
+.ndate{font-size:11px;color:#a89b8c;margin-top:8px}
+.empty{background:#fff;border-radius:16px;padding:40px;text-align:center;color:#a89b8c}
+.eicon{font-size:40px;margin-bottom:12px}
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.modal{background:#fff;border-radius:20px;padding:28px;max-width:400px;width:100%}
+.modal h2{font-size:20px;color:#13111a;margin-bottom:10px}
+.modal p{font-size:13px;color:#5a4f45;line-height:1.7;margin-bottom:8px}
+.modal a{color:#c8773a;font-weight:700}
+.minput{width:100%;padding:12px 14px;border:2px solid #ddd6cc;border-radius:11px;font-size:14px;font-family:inherit;outline:none;margin:12px 0 10px}
+.minput:focus{border-color:#13111a}
+.mbtn{width:100%;padding:13px;background:#13111a;color:#f0ece6;border:none;border-radius:11px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
+.mnote{font-size:11px;color:#a89b8c;margin-top:10px;text-align:center}
+</style>
+</head>
+<body>
+
+<div class="overlay" id="modal">
+  <div class="modal">
+    <h2>✦ Hola, soy DONA</h2>
+    <p>Necesito una clave gratuita de Google AI Studio. <strong>Sin tarjeta de crédito.</strong></p>
+    <p>1. Abre <a href="https://aistudio.google.com/app/apikey" target="_blank">aistudio.google.com/app/apikey</a><br>
+       2. Inicia sesión con Google<br>
+       3. Toca <strong>"Create API Key"</strong> y pégala aquí:</p>
+    <input class="minput" type="password" id="keyIn" placeholder="AIza...">
+    <button class="mbtn" onclick="saveKey()">Comenzar con DONA →</button>
+    <p class="mnote">Tu clave se guarda solo en este dispositivo.</p>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="header">
+    <div>
+      <div class="hname">✦ DONA</div>
+      <div class="hsub">Tu asistente personal</div>
+    </div>
+    <div class="hstats">
+      <div id="sp">📋 0 pendientes</div>
+      <div id="sn">📝 0 notas</div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" id="tc" onclick="go('chat')">💬 Chat</button>
+    <button class="tab" id="tt" onclick="go('tareas')">📋 Tareas</button>
+    <button class="tab" id="tn" onclick="go('notas')">📝 Notas</button>
+  </div>
+
+  <div id="vc">
+    <div class="chatbox" id="cb"></div>
+    <div class="suggs">
+      <button class="sugg" onclick="fill('Ver mis tareas')">Ver mis tareas</button>
+      <button class="sugg" onclick="fill('Agregar tarea urgente')">Tarea urgente</button>
+      <button class="sugg" onclick="fill('Crear una nota')">Crear nota</button>
+      <button class="sugg" onclick="fill('Qué tengo pendiente')">Pendientes</button>
+    </div>
+    <div class="irow">
+      <textarea id="inp" rows="2" placeholder="Escribe o usa el micrófono..."></textarea>
+      <button class="bmic" id="mb" onclick="mic()">🎤</button>
+      <button class="bsnd" id="sb" onclick="send()">↑</button>
+    </div>
+  </div>
+
+  <div id="vt" style="display:none"><div id="tl"></div></div>
+  <div id="vn" style="display:none"><div id="nl"></div></div>
+</div>
+
+<script>
+var apiKey = '';
+var tasks = [];
+var notes = [];
+var tid = 1;
+var nid = 1;
+var busy = false;
+var isEar = false;
+var recog = null;
+
+var CAT = {trabajo:'💼',personal:'🙋',salud:'❤️',otro:'📌'};
+
+var TODAY = new Date().toLocaleDateString('es-MX',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+var SYS = 'Eres DONA, asistente personal en español. Respondes SOLO con JSON puro sin backticks ni markdown.\n{"respuesta":"...","accion":"ninguna|agregar_tarea|completar_tarea|eliminar_tarea|agregar_nota|eliminar_nota|listar","datos":{}}\nagregar_tarea datos:{"titulo":"...","prioridad":"alta|media|baja","fecha":"YYYY-MM-DD o null","categoria":"trabajo|personal|salud|otro"}\ncompletar_tarea/eliminar_tarea datos:{"id":numero}\nagregar_nota datos:{"titulo":"...","contenido":"..."}\neliminar_nota datos:{"id":numero}\nurgente=alta,normal=media,sin prisa=baja. Hoy es '+TODAY+'. Calculas fechas relativas. Respuestas breves y cálidoas.';
+
+function init() {
+  try {
+    var k = localStorage.getItem('dona_gkey');
+    if (k) { apiKey = k; document.getElementById('modal').style.display = 'none'; bub('a','¡Hola! Soy DONA 👋\n\nPuedo ayudarte a registrar tareas, pendientes y notas.\n\nEscríbeme o usa el micrófono 🎤'); }
+    var t = localStorage.getItem('dona_tasks');
+    var n = localStorage.getItem('dona_notes');
+    if (t) { tasks = JSON.parse(t); tid = Math.max.apply(null,[0].concat(tasks.map(function(x){return x.id})))+1; }
+    if (n) { notes = JSON.parse(n); nid = Math.max.apply(null,[0].concat(notes.map(function(x){return x.id})))+1; }
+  } catch(e) {}
+  render();
+  document.getElementById('inp').addEventListener('keydown', function(e){ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();} });
+}
+
+function saveKey() {
+  var v = document.getElementById('keyIn').value.trim();
+  if (!v) { alert('Por favor pega tu clave de Google AI Studio.'); return; }
+  apiKey = v;
+  try { localStorage.setItem('dona_gkey', apiKey); } catch(e) {}
+  document.getElementById('modal').style.display = 'none';
+  bub('a','¡Hola! Soy DONA 👋\n\nPuedo ayudarte a registrar tareas, pendientes y notas.\n\nEscríbeme o usa el micrófono 🎤');
+}
+
+function go(tab) {
+  document.getElementById('vc').style.display = tab==='chat'?'block':'none';
+  document.getElementById('vt').style.display = tab==='tareas'?'block':'none';
+  document.getElementById('vn').style.display = tab==='notas'?'block':'none';
+  document.getElementById('tc').className = 'tab'+(tab==='chat'?' on':'');
+  document.getElementById('tt').className = 'tab'+(tab==='tareas'?' on':'');
+  document.getElementById('tn').className = 'tab'+(tab==='notas'?' on':'');
+  if (tab==='tareas') renderTasks();
+  if (tab==='notas') renderNotes();
+}
+
+function bub(role, text) {
+  var cb = document.getElementById('cb');
+  var d = document.createElement('div');
+  d.className = 'msg '+role;
+  d.innerHTML = '<div class="bub">'+esc(text)+'</div>';
+  cb.appendChild(d);
+  cb.scrollTop = cb.scrollHeight;
+}
+
+function showDots() {
+  var cb = document.getElementById('cb');
+  var d = document.createElement('div');
+  d.className = 'msg a'; d.id = 'dots';
+  d.innerHTML = '<div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>';
+  cb.appendChild(d); cb.scrollTop = cb.scrollHeight;
+}
+function hideDots() { var d=document.getElementById('dots'); if(d) d.remove(); }
+
+function fill(t) { document.getElementById('inp').value=t; document.getElementById('inp').focus(); }
+
+function send() {
+  var inp = document.getElementById('inp');
+  var text = inp.value.trim();
+  if (!text || busy) return;
+  inp.value = ''; busy = true;
+  document.getElementById('sb').disabled = true;
+  bub('u', text); showDots();
+
+  var ctx = 'Tareas('+tasks.length+'):'+JSON.stringify(tasks.map(function(t){return {id:t.id,titulo:t.titulo,completada:t.completada,prioridad:t.prioridad,fecha:t.fecha}}))+'\nNotas('+notes.length+'):'+JSON.stringify(notes.map(function(n){return {id:n.id,titulo:n.titulo}}));
+
+  var url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+apiKey;
+  var body = JSON.stringify({
+    system_instruction:{parts:[{text:SYS}]},
+    contents:[{role:'user',parts:[{text:ctx+'\n\nUsuario: '+text}]}],
+    generationConfig:{temperature:0.7,maxOutputTokens:800}
+  });
+
+  fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:body})
+    .then(function(r){return r.json();})
+    .then(function(data){
+      var raw = '';
+      try { raw = data.candidates[0].content.parts[0].text; } catch(e){}
+      var result = {};
+      try { result = JSON.parse(raw.replace(/```json|```/g,'').trim()); } catch(e){ result={respuesta:'Listo ✓',accion:'ninguna',datos:{}}; }
+      applyAction(result);
+      hideDots();
+      bub('a', result.respuesta || 'Listo ✓');
+      render();
+    })
+    .catch(function(){
+      hideDots();
+      bub('a','Ups, algo falló. Verifica tu clave o conexión 🙏');
+    })
+    .finally(function(){
+      busy=false;
+      document.getElementById('sb').disabled=false;
+      document.getElementById('inp').focus();
+    });
+}
+
+function applyAction(r) {
+  var a=r.accion, d=r.datos||{};
+  if (a==='agregar_tarea' && d.titulo) {
+    tasks.push({id:tid++,titulo:d.titulo,prioridad:d.prioridad||'media',fecha:d.fecha||null,categoria:d.categoria||'otro',completada:false,creadaEn:new Date().toISOString()});
+    save();
+  } else if (a==='completar_tarea' && d.id!=null) {
+    for(var i=0;i<tasks.length;i++){if(tasks[i].id===d.id)tasks[i].completada=true;}
+    save();
+  } else if (a==='eliminar_tarea' && d.id!=null) {
+    tasks=tasks.filter(function(t){return t.id!==d.id;}); save();
+  } else if (a==='agregar_nota' && d.titulo) {
+    notes.push({id:nid++,titulo:d.titulo,contenido:d.contenido||'',creadaEn:new Date().toISOString()});
+    save();
+  } else if (a==='eliminar_nota' && d.id!=null) {
+    notes=notes.filter(function(n){return n.id!==d.id;}); save();
+  } else if (a==='listar') { go('tareas'); }
+}
+
+function save() {
+  try { localStorage.setItem('dona_tasks',JSON.stringify(tasks)); localStorage.setItem('dona_notes',JSON.stringify(notes)); } catch(e){}
+}
+
+function render() {
+  var p=tasks.filter(function(t){return !t.completada;}).length;
+  document.getElementById('sp').textContent='📋 '+p+' pendientes';
+  document.getElementById('sn').textContent='📝 '+notes.length+' notas';
+  renderTasks(); renderNotes();
+}
+
+function renderTasks() {
+  var tl=document.getElementById('tl');
+  var pend=tasks.filter(function(t){return !t.completada;});
+  var done=tasks.filter(function(t){return t.completada;});
+  if(!tasks.length){tl.innerHTML='<div class="empty"><div class="eicon">📋</div><div>No tienes tareas aún.</div><div style="font-size:13px;margin-top:6px">Ve al chat y dime qué necesitas hacer.</div></div>';return;}
+  var h='';
+  if(pend.length){h+='<div class="slabel">Pendientes ('+pend.length+')</div>'+pend.map(taskH).join('');}
+  if(done.length){h+='<div class="slabel m">Completadas ('+done.length+')</div>'+done.map(taskH).join('');}
+  tl.innerHTML=h;
+}
+
+function taskH(t) {
+  var chk = t.completada ? '<span style="font-size:18px;flex-shrink:0;margin-top:2px">✅</span>' : '<button class="chkbtn" onclick="completeTask('+t.id+')"></button>';
+  var fecha = t.fecha ? '<span class="chip">📅 '+t.fecha+'</span>' : '';
+  return '<div class="tcard '+t.prioridad+(t.completada?' done':'')+'">'+chk+'<div style="flex:1;margin-left:10px"><div class="ttitle'+(t.completada?' done':'')+'"> #'+t.id+' '+esc(t.titulo)+'</div><div class="tmeta"><span class="badge '+t.prioridad+'">'+t.prioridad.toUpperCase()+'</span><span class="chip">'+(CAT[t.categoria]||'📌')+' '+t.categoria+'</span>'+fecha+'</div></div><button class="delbtn" onclick="delTask('+t.id+')">🗑</button></div>';
+}
+
+function renderNotes() {
+  var nl=document.getElementById('nl');
+  if(!notes.length){nl.innerHTML='<div class="empty"><div class="eicon">📝</div><div>No tienes notas aún.</div><div style="font-size:13px;margin-top:6px">Ve al chat y dime qué quieres anotar.</div></div>';return;}
+  nl.innerHTML=notes.map(function(n){return '<div class="ncard"><div style="flex:1"><div class="ntitle">#'+n.id+' '+esc(n.titulo)+'</div>'+(n.contenido?'<div class="nbody">'+esc(n.contenido)+'</div>':'')+'<div class="ndate">'+new Date(n.creadaEn).toLocaleString('es-MX')+'</div></div><button class="delbtn" onclick="delNote('+n.id+')">🗑</button></div>';}).join('');
+}
+
+function completeTask(id){for(var i=0;i<tasks.length;i++){if(tasks[i].id===id)tasks[i].completada=true;}save();render();}
+function delTask(id){tasks=tasks.filter(function(t){return t.id!==id;});save();render();}
+function delNote(id){notes=notes.filter(function(n){return n.id!==id;});save();render();}
+
+function mic() {
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){alert('Reconocimiento de voz no disponible. Usa Chrome.');return;}
+  if(isEar){if(recog)recog.stop();return;}
+  recog=new SR(); recog.lang='es-MX'; recog.continuous=false; recog.interimResults=false;
+  recog.onstart=function(){isEar=true;document.getElementById('mb').className='bmic ear';document.getElementById('mb').textContent='⏹';document.getElementById('inp').className='ear';document.getElementById('inp').placeholder='Escuchando... habla ahora 🎤';};
+  recog.onend=function(){isEar=false;document.getElementById('mb').className='bmic';document.getElementById('mb').textContent='🎤';document.getElementById('inp').className='';document.getElementById('inp').placeholder='Escribe o usa el micrófono...';};
+  recog.onerror=function(){if(recog)recog.stop();};
+  recog.onresult=function(e){var t=e.results[0][0].transcript;var i=document.getElementById('inp');i.value=(i.value?i.value+' ':'')+t;i.focus();};
+  recog.start();
+}
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+window.onload = init;
+</script>
+</body>
+</html>
